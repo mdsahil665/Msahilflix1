@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tile Journey Master - Unity 6 Mobile Game Blueprint</title>
+  <style>
+    :root {
+      --bg:#090b1a; --panel:#121733; --panel2:#1a2150; --gold:#ffd166; --pink:#ff5ea8;
+      --cyan:#5ee7ff; --green:#7bf1a8; --text:#f7f7fb; --muted:#b9c0df; --danger:#ff6b6b;
+      --shadow: 0 22px 70px rgba(0,0,0,.38); --radius:28px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 15% 10%,#303b91 0,#090b1a 34%),linear-gradient(135deg,#090b1a,#151235 55%,#24113c);color:var(--text);overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.16) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(#000,transparent 82%);pointer-events:none}
+    header{min-height:100vh;display:grid;grid-template-columns:1.04fr .96fr;gap:36px;align-items:center;padding:48px clamp(18px,5vw,86px);position:relative}
+    .badge{display:inline-flex;gap:10px;align-items:center;padding:10px 16px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);backdrop-filter:blur(12px);color:var(--gold);font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
+    h1{font-size:clamp(48px,9vw,112px);line-height:.88;margin:22px 0 18px;letter-spacing:-.07em}.grad{background:linear-gradient(100deg,#fff,var(--gold),var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}.lead{font-size:clamp(18px,2.3vw,25px);line-height:1.55;color:var(--muted);max-width:760px}.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}.btn{border:0;border-radius:18px;padding:15px 22px;font-weight:900;color:#10142d;background:linear-gradient(135deg,var(--gold),#ff9f1c);box-shadow:0 14px 35px rgba(255,209,102,.25);cursor:pointer}.btn.secondary{color:var(--text);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);box-shadow:none}.phone{width:min(390px,88vw);aspect-ratio:9/19;margin:auto;border-radius:46px;padding:16px;background:linear-gradient(145deg,#f8f9ff22,#ffffff05);box-shadow:var(--shadow),inset 0 0 0 2px rgba(255,255,255,.12);position:relative}.screen{height:100%;border-radius:34px;background:linear-gradient(180deg,#35227d,#141932 55%,#101326);overflow:hidden;position:relative;padding:18px}.topbar{display:flex;justify-content:space-between;align-items:center}.pill{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:900}.board{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:28px 0 18px;perspective:700px}.tile{aspect-ratio:1;border-radius:15px;display:grid;place-items:center;font-size:28px;background:linear-gradient(145deg,#fff,#dce5ff);box-shadow:0 10px 0 #9aa9dd,0 18px 24px rgba(0,0,0,.25);transform:rotateX(10deg);transition:.25s}.tile:hover{transform:translateY(-8px) rotateX(0);filter:saturate(1.25)}.locked{filter:grayscale(.7) brightness(.75)}.frozen{background:linear-gradient(145deg,#eaffff,#9de9ff)}.tray{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:rgba(0,0,0,.25);padding:9px;border-radius:18px}.slot{aspect-ratio:1;border:1px dashed rgba(255,255,255,.25);border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06)}.win{position:absolute;right:18px;bottom:96px;background:linear-gradient(135deg,var(--pink),#8b5cf6);padding:13px 15px;border-radius:18px;font-weight:900;box-shadow:0 12px 40px rgba(255,94,168,.34);animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-12px)}}
+    main{padding:0 clamp(18px,5vw,86px) 80px}.section{margin:34px 0;padding:28px;border-radius:var(--radius);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 55px rgba(0,0,0,.18)}h2{font-size:clamp(30px,4vw,54px);margin:0 0 16px;letter-spacing:-.04em}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{padding:20px;border-radius:22px;background:rgba(9,11,26,.55);border:1px solid rgba(255,255,255,.1)}.card h3{margin:0 0 10px;color:var(--gold)}.card p,.card li{color:var(--muted);line-height:1.55}.chips{display:flex;flex-wrap:wrap;gap:10px}.chip{padding:10px 13px;border-radius:999px;background:rgba(94,231,255,.11);border:1px solid rgba(94,231,255,.25);color:#dffbff;font-weight:800}.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.node{padding:14px;border-radius:18px;text-align:center;background:linear-gradient(145deg,#1d2558,#111632);border:1px solid rgba(255,255,255,.12);font-weight:900}.arrow{color:var(--gold)}pre{white-space:pre-wrap;overflow:auto;background:#050713;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;color:#dce5ff;line-height:1.48}.roadmap{counter-reset:phase}.phase:before{counter-increment:phase;content:"Phase " counter(phase);display:inline-block;margin-bottom:8px;color:#10142d;background:var(--green);border-radius:999px;padding:6px 10px;font-weight:900}footer{text-align:center;color:var(--muted);padding:34px}@media(max-width:920px){header{grid-template-columns:1fr;padding-top:28px}.grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.arrow{display:none}h1{font-size:56px}}
+  </style>
+</head>
+<body>
+  <header>
+    <section>
+      <span class="badge">Unity 6 • Android • iOS • Live-Ops Ready</span>
+      <h1><span class="grad">Tile Journey Master</span></h1>
+      <p class="lead">A complete production blueprint for a premium triple-tile mobile puzzle game: limited 7-slot tray strategy, multi-layer tile stacks, procedural 300+ level scaling, boosters, monetization, social systems, retention loops, and clean Unity C# architecture.</p>
+      <div class="cta"><a class="btn" href="#architecture">View Architecture</a><a class="btn secondary" href="#code">Core C# Logic</a></div>
+    </section>
+    <aside class="phone" aria-label="Mobile gameplay mockup">
+      <div class="screen">
+        <div class="topbar"><span class="pill">Level 128</span><span class="pill">🪙 12,450</span><span class="pill">💎 320</span></div>
+        <div class="board" id="board"></div>
+        <div class="tray" id="tray"></div>
+        <div class="chips"><span class="chip">↩ Undo</span><span class="chip">🔀 Shuffle</span><span class="chip">🧲 Magnet</span></div>
+        <div class="win">Combo x4 ✨</div>
+      </div>
+    </aside>
+  </header>
+  <main>
+    <section class="section"><h2>Core Gameplay Loop</h2><div class="grid">
+      <div class="card"><h3>Tap & Collect</h3><p>Players tap only available top-layer tiles. Selected tiles animate into a seven-slot tray with soft bounce, sparkle trails, and haptic feedback.</p></div>
+      <div class="card"><h3>Triple Match</h3><p>Three identical tiles merge, explode into particles, reward combo score, and free tray capacity.</p></div>
+      <div class="card"><h3>Win or Lose</h3><p>Clear every board tile to win. Fill all seven tray slots without creating a match to lose and trigger revive offers.</p></div>
+    </div></section>
+
+    <section class="section"><h2>Game Modes</h2><div class="chips"><span class="chip">Classic Mode</span><span class="chip">Adventure Mode</span><span class="chip">Daily Challenge</span><span class="chip">Time Challenge</span><span class="chip">Event Levels</span><span class="chip">Endless Mode</span></div></section>
+
+    <section class="section"><h2>Level & Content System</h2><div class="grid">
+      <div class="card"><h3>300+ Scalable Levels</h3><p>ScriptableObject level packs define seed, theme, board size, layers, obstacles, move economy, timer rules, and reward tables.</p></div>
+      <div class="card"><h3>Procedural Generator</h3><p>Generates tile triples, stack depth, blockers, hidden groups, frozen tiles, chain locks, and solvability-friendly ordering from deterministic seeds.</p></div>
+      <div class="card"><h3>Difficulty Curve</h3><p>Early levels teach one mechanic at a time. Later chapters combine multi-layer stacks, locks, timers, and event modifiers.</p></div>
+    </div></section>
+
+    <section class="section"><h2>Tile Themes</h2><div class="chips"><span class="chip">🍓 Fruits</span><span class="chip">🐼 Animals</span><span class="chip">🍜 Food</span><span class="chip">✈️ Travel</span><span class="chip">🌿 Nature</span><span class="chip">🧚 Fantasy</span><span class="chip">🎆 Festival</span><span class="chip">🚀 Space</span><span class="chip">🌊 Ocean</span><span class="chip">🏺 Ancient Civilization</span></div></section>
+
+    <section id="architecture" class="section"><h2>Production Unity 6 Architecture</h2><pre>Assets/
+  _Project/
+    Art/3D/Tiles, UI, VFX, Materials
+    Audio/Music, SFX, MixerSnapshots
+    Addressables/TileThemes, EventPacks, RemoteLevels
+    Scripts/
+      Core/AppBootstrap.cs, GameStateMachine.cs, ServiceLocator.cs
+      MVC/Models, Views, Controllers
+      Gameplay/BoardController.cs, TrayController.cs, MatchResolver.cs, LevelGenerator.cs
+      Boosters/UndoBooster.cs, ShuffleBooster.cs, MagnetBooster.cs, RainbowMatchBooster.cs
+      Meta/WorldMapController.cs, Chapters, Passport, Albums, Missions, SeasonPass
+      Economy/WalletService.cs, RewardService.cs, ChestService.cs, LuckySpinService.cs
+      Monetization/AdMobService.cs, IapService.cs, PremiumPassService.cs
+      Social/LeaderboardService.cs, CloudSaveService.cs, TournamentService.cs
+      Data/ScriptableObjects/LevelConfig.cs, TileThemeConfig.cs, RewardTable.cs
+      Services/SaveSystem.cs, LocalizationService.cs, FirebaseAnalyticsService.cs, RemoteConfigService.cs
+    Scenes/Splash, Home, WorldMap, Gameplay, Shop, Events, Profile</pre></section>
+
+    <section class="section"><h2>UI Flow Diagram</h2><div class="flow"><div class="node">Splash</div><div class="node arrow">→</div><div class="node">Home</div><div class="node arrow">→</div><div class="node">World Map</div><div class="node">Gameplay</div><div class="node arrow">→</div><div class="node">Reward</div><div class="node arrow">→</div><div class="node">Shop / Events</div><div class="node">Settings</div></div></section>
+
+    <section id="code" class="section"><h2>Core C# Implementation Sketch</h2><pre>public sealed class TrayController {
+    public const int Capacity = 7;
+    private readonly List&lt;TileModel&gt; slots = new();
+    public event Action&lt;TileModel[]&gt; OnMatched;
+    public event Action OnTrayFull;
+
+    public bool TryAdd(TileModel tile) {
+        if (slots.Count &gt;= Capacity) return false;
+        slots.Add(tile);
+        var matches = slots.Where(t =&gt; t.TileId == tile.TileId).Take(3).ToArray();
+        if (matches.Length == 3) {
+            foreach (var match in matches) slots.Remove(match);
+            OnMatched?.Invoke(matches);
+        }
+        if (slots.Count &gt;= Capacity) OnTrayFull?.Invoke();
+        return true;
+    }
+}
+
+public sealed class LevelGenerator {
+    public LevelData Generate(LevelConfig config, int seed) {
+        var rng = new System.Random(seed);
+        var tiles = CreateBalancedTriples(config.TileCount, config.Theme);
+        return StackTilesWithObstacles(tiles, config.Layers, config.ObstacleRules, rng);
+    }
+}</pre></section>
+
+    <section class="section"><h2>Boosters, Rewards & Monetization</h2><div class="grid">
+      <div class="card"><h3>Boosters</h3><ul><li>Undo Move</li><li>Shuffle Board</li><li>Remove Tile</li><li>Hint System</li><li>Magnet, Time Freeze, Rainbow Match</li></ul></div>
+      <div class="card"><h3>Rewards</h3><ul><li>Coins, gems, energy</li><li>Reward chests and lucky spin</li><li>Daily login, event, progress, VIP rewards</li></ul></div>
+      <div class="card"><h3>Monetization</h3><ul><li>AdMob banners, interstitials, rewarded video</li><li>IAP coin/gem packs and starter pack</li><li>Premium pass and VIP membership</li></ul></div>
+    </div></section>
+
+    <section class="section"><h2>Database Structure</h2><pre>Players/{playerId}: profile, wallet, energy, vip, seasonPass, cloudSaveVersion
+Progress/{playerId}: currentLevel, stars, chaptersUnlocked, worldMapNode, streaks
+Inventory/{playerId}: boosters, tileSkins, passports, albumCards, chestQueue
+Events/{eventId}: startUtc, endUtc, rules, leaderboard, rewardTable
+RemoteConfig: difficultyMultipliers, adCooldowns, economyTuning, liveOpsFlags
+Analytics: level_start, tile_select, match_3, tray_full, booster_used, purchase, ad_reward</pre></section>
+
+    <section class="section"><h2>Development Roadmap</h2><div class="grid roadmap">
+      <div class="card phase"><h3>Prototype</h3><p>Board interaction, tray capacity, triple matching, win/loss states, basic level generator.</p></div>
+      <div class="card phase"><h3>Vertical Slice</h3><p>3D tile visuals, animations, boosters, chapter map, save system, polished UX.</p></div>
+      <div class="card phase"><h3>Production</h3><p>300+ levels, Addressables content pipeline, Firebase analytics, Remote Config, localization.</p></div>
+      <div class="card phase"><h3>Soft Launch</h3><p>AdMob, IAP, economy tuning, retention events, crash reporting, A/B tests.</p></div>
+      <div class="card phase"><h3>Live Ops</h3><p>Season pass, tournaments, event levels, new tile themes, weekly missions, content drops.</p></div>
+      <div class="card phase"><h3>Scale</h3><p>Cloud save, Google Play Games, Apple Game Center, friend challenges, global leaderboards.</p></div>
+    </div></section>
+  </main>
+  <footer>Tile Journey Master — single-file HTML concept and Unity 6 production blueprint.</footer>
+  <script>
+    const icons=['🍓','🍓','🍓','🐼','🐼','🐼','🍜','🍜','✈️','🌿','🧚','🚀','🌊','🏺','🎆'];
+    const board=document.getElementById('board');
+    icons.forEach((icon,i)=>{const t=document.createElement('div');t.className='tile '+(i%7===0?'locked ':'')+(i%5===0?'frozen':'');t.textContent=icon;t.onclick=()=>{t.style.opacity=.25;t.style.transform='translateY(120px) scale(.65)';addTray(icon)};board.appendChild(t)});
+    const tray=document.getElementById('tray');
+    for(let i=0;i<7;i++){const s=document.createElement('div');s.className='slot';tray.appendChild(s)}
+    function addTray(icon){const empty=[...tray.children].find(s=>!s.textContent); if(empty){empty.textContent=icon; empty.animate([{transform:'scale(.4)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:320});}}
+  </script>
+</body>
+</html>
