@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tile Journey Master - Unity 6 Mobile Game Blueprint</title>
+  <style>
+    :root {
+      --bg: #090b1f;
+      --panel: rgba(255,255,255,.09);
+      --panel-strong: rgba(255,255,255,.15);
+      --text: #f7f7ff;
+      --muted: #b8c0ff;
+      --gold: #ffd166;
+      --pink: #ff6fb5;
+      --cyan: #62e7ff;
+      --green: #8df7a7;
+      --purple: #9b7cff;
+      --shadow: 0 25px 80px rgba(0,0,0,.45);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255,111,181,.28), transparent 32rem),
+        radial-gradient(circle at 80% 10%, rgba(98,231,255,.24), transparent 30rem),
+        linear-gradient(145deg, #080918, #111644 58%, #190b2f);
+      min-height: 100vh;
+    }
+    a { color: var(--cyan); }
+    .shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    .hero { padding: 48px 0 28px; display: grid; grid-template-columns: 1.08fr .92fr; gap: 34px; align-items: center; }
+    .badge { display: inline-flex; gap: 8px; align-items: center; padding: 9px 14px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(255,255,255,.08); color: var(--muted); font-weight: 700; }
+    h1 { font-size: clamp(3rem, 8vw, 6.7rem); line-height: .9; margin: 22px 0 16px; letter-spacing: -0.07em; }
+    h1 span { color: var(--gold); text-shadow: 0 0 28px rgba(255,209,102,.45); }
+    .lead { font-size: clamp(1.08rem, 2vw, 1.35rem); color: #d9dcff; max-width: 760px; line-height: 1.65; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+    .btn { border: 0; padding: 14px 20px; border-radius: 18px; font-weight: 900; color: #15131f; background: linear-gradient(135deg, var(--gold), #ff9f1c); box-shadow: 0 14px 38px rgba(255,159,28,.32); }
+    .btn.alt { color: var(--text); background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.18); box-shadow: none; }
+    .phone { min-height: 680px; border-radius: 52px; padding: 18px; background: linear-gradient(135deg, #1f244f, #050613); box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,.18); position: relative; overflow: hidden; }
+    .screen { height: 100%; border-radius: 38px; padding: 18px; background: linear-gradient(180deg, #62e7ff 0%, #847bff 38%, #2b185f 100%); overflow: hidden; position: relative; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; font-weight:900; }
+    .pill { padding: 9px 12px; border-radius: 999px; background: rgba(7,9,31,.36); backdrop-filter: blur(12px); }
+    .board { margin-top: 54px; height: 365px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; transform: perspective(900px) rotateX(9deg); }
+    .tile { aspect-ratio: 1; border-radius: 18px; display:grid; place-items:center; font-size: 2.05rem; background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(226,232,255,.9)); box-shadow: 0 14px 0 #c3c9ec, 0 22px 28px rgba(16,23,60,.25); transform: translateY(var(--y)); animation: bob 3s ease-in-out infinite alternate; }
+    .tile:nth-child(3n){ --y: -14px; } .tile:nth-child(4n){ --y: 10px; } .tile:nth-child(5n){ --y: -24px; } .tile{ --y: 0; }
+    @keyframes bob { to { transform: translateY(calc(var(--y) - 8px)); } }
+    .tray { position:absolute; left:18px; right:18px; bottom:24px; display:grid; grid-template-columns: repeat(7, 1fr); gap: 7px; padding: 11px; border-radius: 24px; background: rgba(9,11,31,.5); border: 1px solid rgba(255,255,255,.22); }
+    .slot { aspect-ratio: 1; border-radius: 14px; background: rgba(255,255,255,.2); border: 1px dashed rgba(255,255,255,.45); display:grid; place-items:center; font-size: 1.55rem; }
+    section { margin: 26px 0; padding: 28px; border-radius: 32px; background: var(--panel); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 16px 55px rgba(0,0,0,.18); backdrop-filter: blur(18px); }
+    h2 { margin: 0 0 16px; font-size: clamp(1.7rem, 3vw, 2.55rem); letter-spacing: -.04em; }
+    h3 { color: var(--gold); margin-top: 8px; }
+    .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { padding: 18px; border-radius: 22px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
+    .card b { color: #fff; display:block; margin-bottom:8px; }
+    .muted, li { color: #d7dcff; line-height: 1.62; }
+    .tag-cloud { display:flex; flex-wrap:wrap; gap: 10px; }
+    .tag { padding: 10px 12px; border-radius: 999px; background: rgba(255,255,255,.11); color: #ecedff; border: 1px solid rgba(255,255,255,.13); }
+    .flow { display:grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items:center; }
+    .node { text-align:center; padding: 16px 10px; border-radius: 20px; background: linear-gradient(135deg, rgba(255,209,102,.18), rgba(98,231,255,.14)); border: 1px solid rgba(255,255,255,.16); font-weight:900; }
+    pre { white-space: pre-wrap; overflow:auto; padding: 18px; border-radius: 18px; background: #050615; color: #d8f7ff; border: 1px solid rgba(255,255,255,.12); line-height:1.5; }
+    .roadmap { counter-reset: step; }
+    .roadmap li { margin-bottom: 12px; }
+    footer { padding: 38px 0 58px; color: var(--muted); text-align:center; }
+    @media (max-width: 900px) { .hero, .grid, .flow { grid-template-columns: 1fr; } .phone { min-height: 590px; } section { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="hero">
+      <div>
+        <div class="badge">Unity 6 • C# • Android & iOS • Portrait Puzzle</div>
+        <h1>Tile Journey <span>Master</span></h1>
+        <p class="lead">A production-ready blueprint and playable-facing specification for a premium triple-tile mobile puzzle game: tap stacked tiles, manage a 7-slot tray, match three identical symbols, clear layered boards, and power long-term retention through live events, collections, missions, monetization, analytics, and scalable procedural content.</p>
+        <div class="cta-row"><button class="btn">Top-Grossing Mobile Architecture</button><button class="btn alt">Single-File Game Design Package</button></div>
+      </div>
+      <aside class="phone" aria-label="Tile Journey Master mock gameplay screen">
+        <div class="screen">
+          <div class="topbar"><span class="pill">Level 128</span><span class="pill">💎 320</span><span class="pill">⏱ 04:25</span></div>
+          <div class="board">
+            <div class="tile">🍓</div><div class="tile">🐼</div><div class="tile">🚀</div><div class="tile">🍓</div><div class="tile">🐚</div>
+            <div class="tile">🧊</div><div class="tile">🔒</div><div class="tile">🍕</div><div class="tile">🌙</div><div class="tile">🍕</div>
+            <div class="tile">🗿</div><div class="tile">🐼</div><div class="tile">🚀</div><div class="tile">🌴</div><div class="tile">🎁</div>
+            <div class="tile">🌙</div><div class="tile">🍓</div><div class="tile">🐚</div><div class="tile">🍕</div><div class="tile">🔗</div>
+          </div>
+          <div class="tray"><div class="slot">🍓</div><div class="slot">🍓</div><div class="slot">🐼</div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+        </div>
+      </aside>
+    </div>
+
+    <section>
+      <h2>Core Gameplay Loop</h2>
+      <div class="grid">
+        <div class="card"><b>1. Tap Available Tile</b><span class="muted">Tiles are selectable only when they are not covered, locked, frozen, or chained by an active obstacle.</span></div>
+        <div class="card"><b>2. Fill 7-Slot Tray</b><span class="muted">Selected tiles fly to the bottom tray. Three identical tiles merge, animate, score combo points, and disappear.</span></div>
+        <div class="card"><b>3. Win or Lose</b><span class="muted">Clear the board to win. If all seven tray slots fill without a legal triple match, the run fails unless a booster saves it.</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Modes, Themes, and Live-Ops</h2>
+      <div class="tag-cloud">
+        <span class="tag">Classic Mode</span><span class="tag">Adventure Mode</span><span class="tag">Daily Challenge</span><span class="tag">Time Challenge</span><span class="tag">Event Levels</span><span class="tag">Endless Mode</span>
+        <span class="tag">Fruits</span><span class="tag">Animals</span><span class="tag">Food</span><span class="tag">Travel</span><span class="tag">Nature</span><span class="tag">Fantasy</span><span class="tag">Festival</span><span class="tag">Space</span><span class="tag">Ocean</span><span class="tag">Ancient Civilization</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Unity Project Folder Architecture</h2>
+      <pre>Assets/
+  _TileJourneyMaster/
+    Art/3D/Tiles, Art/UI, Art/VFX, Art/Characters
+    Audio/Music, Audio/SFX, Audio/Mixers
+    Addressables/TileThemes, Addressables/Events, Addressables/Chapters
+    Prefabs/Tiles, Prefabs/UI, Prefabs/Boosters, Prefabs/Rewards
+    Scenes/Boot, Splash, Home, WorldMap, Gameplay, Shop, Events
+    Scripts/Core, Scripts/MVC, Scripts/Gameplay, Scripts/Levels
+    Scripts/Boosters, Scripts/Economy, Scripts/Ads, Scripts/IAP
+    Scripts/Social, Scripts/Save, Scripts/Localization, Scripts/Analytics
+    ScriptableObjects/Levels, TileThemes, Economy, Missions, Events
+    Tests/EditMode, Tests/PlayMode</pre>
+    <p class="muted">Use Assembly Definitions per domain, Addressables labels per theme/event, URP mobile renderer, compressed ASTC textures, pooled prefabs, ScriptableObject content packs, Firebase Remote Config for tuning, and Localization Tables for all player-facing strings.</p>
+  </section>
+
+  <section>
+    <h2>MVC Runtime Architecture</h2>
+    <div class="grid">
+      <div class="card"><b>Models</b><span class="muted">BoardModel, TileModel, TrayModel, LevelConfig, PlayerProfile, EconomyWallet, MissionProgress, EventState.</span></div>
+      <div class="card"><b>Views</b><span class="muted">TileView, BoardView, TrayView, BoosterBarView, RewardPopupView, MapNodeView, ShopView, LeaderboardView.</span></div>
+      <div class="card"><b>Controllers</b><span class="muted">GameplayController, LevelController, BoosterController, EconomyController, AdsController, IAPController, SaveController.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Production C# Core Scripts</h2>
+    <h3>Tile Matching Logic</h3>
+    <pre>public sealed class TrayModel
+{
+    public const int Capacity = 7;
+    private readonly List&lt;TileModel&gt; tiles = new();
+    public IReadOnlyList&lt;TileModel&gt; Tiles =&gt; tiles;
+    public event Action&lt;IReadOnlyList&lt;TileModel&gt;&gt; Matched;
+    public event Action Failed;
+
+    public bool TryAdd(TileModel tile)
+    {
+        if (tiles.Count &gt;= Capacity) return false;
+        tiles.Add(tile);
+        ResolveMatches(tile.TileId);
+        if (tiles.Count &gt;= Capacity) Failed?.Invoke();
+        return true;
+    }
+
+    private void ResolveMatches(string tileId)
+    {
+        var group = tiles.Where(t =&gt; t.TileId == tileId).Take(3).ToList();
+        if (group.Count != 3) return;
+        foreach (var tile in group) tiles.Remove(tile);
+        Matched?.Invoke(group);
+    }
+}</pre>
+    <h3>Procedural Level Generator</h3>
+    <pre>public sealed class ProceduralLevelGenerator
+{
+    public LevelRuntimeData Generate(int levelNumber, LevelTheme theme, int seed)
+    {
+        var random = new System.Random(seed);
+        int pairs = Mathf.Clamp(6 + levelNumber / 3, 6, 72);
+        int layers = Mathf.Clamp(1 + levelNumber / 25, 1, 8);
+        float obstacleRate = Mathf.Clamp01(levelNumber * 0.006f);
+        var ids = theme.TileIds.OrderBy(_ =&gt; random.Next()).Take(Mathf.Clamp(4 + levelNumber / 20, 4, 18)).ToArray();
+        var tiles = new List&lt;TileSpawnData&gt;();
+
+        for (int i = 0; i &lt; pairs; i++)
+        for (int copy = 0; copy &lt; 3; copy++)
+        {
+            var id = ids[i % ids.Length];
+            var pos = PickLayeredPosition(random, layers);
+            tiles.Add(new TileSpawnData(id, pos, RollObstacle(random, obstacleRate)));
+        }
+
+        return new LevelRuntimeData(levelNumber, seed, theme.Id, EnsureSolvable(tiles, random));
+    }
+}</pre>
+    <h3>Booster Interface</h3>
+    <pre>public interface IBooster
+{
+    string Id { get; }
+    bool CanUse(GameplayContext context);
+    UniTask UseAsync(GameplayContext context, CancellationToken token);
+}
+
+public sealed class MagnetBooster : IBooster
+{
+    public string Id =&gt; "booster_magnet";
+    public bool CanUse(GameplayContext context) =&gt; context.Board.HasAvailableTriple();
+    public async UniTask UseAsync(GameplayContext context, CancellationToken token)
+    {
+        foreach (var tile in context.Board.FindBestAvailableTriple())
+            await context.Gameplay.SelectTileAsync(tile, token);
+    }
+}</pre>
+  </section>
+
+  <section>
+    <h2>Obstacle and Difficulty System</h2>
+    <div class="grid">
+      <div class="card"><b>Hidden Tiles</b><span class="muted">Face-down until uncovered; teaches memory and planning without overwhelming early players.</span></div>
+      <div class="card"><b>Locked Tiles</b><span class="muted">Require key tiles or ad/reward actions; perfect for chapter-gated mechanics.</span></div>
+      <div class="card"><b>Frozen Tiles</b><span class="muted">Need adjacent matches or time-freeze booster; adds tension in timed and event levels.</span></div>
+      <div class="card"><b>Chain Levels</b><span class="muted">Clear chained groups in order to open premium-looking puzzle stages.</span></div>
+      <div class="card"><b>Multi-Layer Stacks</b><span class="muted">Depth rules prevent covered tiles from being selected and create satisfying reveal moments.</span></div>
+      <div class="card"><b>Difficulty Curve</b><span class="muted">Remote-tuned by tile variety, layers, obstacle density, tray pressure, timers, and guaranteed-match spacing.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Systems Matrix</h2>
+    <div class="grid">
+      <div class="card"><b>Rewards</b><span class="muted">Coins, gems, energy, reward chests, lucky spin, daily login, event rewards, VIP bonuses.</span></div>
+      <div class="card"><b>Monetization</b><span class="muted">AdMob banner/interstitial/rewarded ads, IAP packs, starter pack, premium pass, VIP membership.</span></div>
+      <div class="card"><b>Social</b><span class="muted">Google Play Games, Apple Game Center, cloud save, friend challenges, weekly tournaments, leaderboards.</span></div>
+      <div class="card"><b>Retention</b><span class="muted">Daily streaks, push notifications, achievements, progress rewards, seasonal content, daily/weekly missions.</span></div>
+      <div class="card"><b>Analytics</b><span class="muted">Firebase Analytics funnels for level start/win/fail, booster use, ad impressions, IAP events, economy sinks/sources.</span></div>
+      <div class="card"><b>Reliability</b><span class="muted">Crashlytics, versioned save migrations, remote kill switches, config rollback, deterministic seed replay.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Database / Content Schema</h2>
+    <pre>LevelConfig(id, chapterId, seed, mode, themeId, difficulty, moveLimit, timeLimit, obstacleProfileId, rewardTableId)
+TileTheme(id, addressableLabel, tileIds[], rarity, unlockChapter, localizationKey)
+EconomyItem(id, type, softValue, hardValue, iapProductId, iconAddress)
+RewardTable(id, guaranteedItems[], weightedItems[], chestVisualId)
+Mission(id, cadence, objectiveType, targetValue, rewardTableId, remoteConfigKey)
+PlayerSave(playerId, profile, levelProgress, wallet, inventory, missions, collections, cloudRevision)</pre>
+  </section>
+
+  <section>
+    <h2>UI Flow Diagram</h2>
+    <div class="flow">
+      <div class="node">Splash</div><div class="node">Home</div><div class="node">World Map</div><div class="node">Gameplay</div><div class="node">Reward</div>
+      <div class="node">Settings</div><div class="node">Shop</div><div class="node">Events</div><div class="node">Leaderboard</div><div class="node">Profile</div>
+    </div>
+    <p class="muted">Boot initializes save, localization, remote config, analytics, ads, IAP, and addressables. Home routes to world map, daily challenge, event hub, shop, profile, leaderboards, and settings. Gameplay returns to rewards, fail offer, pause, or map progression.</p>
+  </section>
+
+  <section>
+    <h2>Development Roadmap</h2>
+    <ol class="roadmap">
+      <li><b>Prototype:</b> implement tile selection, stack visibility, 7-slot tray, triple matching, fail/win conditions, and one generated level.</li>
+      <li><b>Vertical Slice:</b> premium 3D tile art, animations, particles, audio, boosters, 30 handcrafted/procedural hybrid levels, home/map/gameplay UI.</li>
+      <li><b>Production:</b> 300+ scalable levels, content tools, obstacles, cloud save, localization, analytics, crash reporting, AdMob, IAP, leaderboards.</li>
+      <li><b>Soft Launch:</b> retention tuning, economy balancing, level funnel analysis, ad waterfall experiments, Remote Config difficulty and rewards.</li>
+      <li><b>Global Launch:</b> season pass, tournaments, event calendar, push notification campaigns, premium live-ops content, UA creative testing.</li>
+    </ol>
+  </section>
+
+  <footer>Tile Journey Master — complete single-file production blueprint for a Unity 6 C# triple-tile mobile game.</footer>
+  </main>
+</body>
+</html>
